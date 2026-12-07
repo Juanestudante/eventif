@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container my-4">
+    <div class="text-end mb-3 no-print">
+        <a th:href="@{/inscricoes}" class="btn btn-outline-secondary">Voltar</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
+    </div>
+
+    <div class="border border-3 border-dark p-5 text-center">
+        <h1 class="display-5 mb-4">CERTIFICADO</h1>
+        <p class="lead">
+            Certificamos que <strong th:text="${certificado.participante}">Nome</strong>
+            participou do evento <strong th:text="${certificado.evento.titulo}">Evento</strong>,
+            realizado em <span th:text="${certificado.evento.local}">local</span>,
+            de <span th:text="${#temporals.format(certificado.evento.dataInicio, 'dd/MM/yyyy')}">início</span>
+            a <span th:text="${#temporals.format(certificado.evento.dataFim, 'dd/MM/yyyy')}">fim</span>,
+            com carga horária total de <strong th:text="|${certificado.totalHoras} horas|">0 horas</strong>.
+        </p>
+
+        <h2 class="h5 mt-4">Atividades com presença</h2>
+        <table class="table table-sm w-75 mx-auto text-start">
+            <thead>
+            <tr><th>Atividade</th><th>Tipo</th><th class="text-end">Carga horária</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${certificado.atividades}">
+                <td th:text="${a.titulo}">Atividade</td>
+                <td th:text="${a.tipo.descricao}">Tipo</td>
+                <td class="text-end" th:text="|${a.cargaHoraria} h|">2 h</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="mt-5 text-muted">
+            Organizador: <span th:text="${certificado.evento.organizador.nome}">Organizador</span><br>
+            Emitido em <span th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}">data</span>
+        </p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

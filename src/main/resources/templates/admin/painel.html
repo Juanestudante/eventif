@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administração')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container my-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <h1 class="h3 mb-4">Administração</h1>
+
+    <!-- ===== Categorias (RF03) ===== -->
+    <h2 class="h4">Categorias</h2>
+    <form th:action="@{/admin/categorias}" method="post" class="row g-2 mb-3">
+        <div class="col">
+            <input type="text" name="nome" class="form-control" placeholder="Nova categoria" required>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+        </div>
+    </form>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(categorias)}">Nenhuma categoria cadastrada.</p>
+    <table class="table align-middle" th:unless="${#lists.isEmpty(categorias)}">
+        <tbody>
+        <tr th:each="c : ${categorias}">
+            <td>
+                <form th:action="@{|/admin/categorias/${c.id}|}" method="post" class="d-flex gap-2 m-0">
+                    <input type="text" name="nome" th:value="${c.nome}" class="form-control" required>
+                    <button type="submit" class="btn btn-outline-primary">Salvar</button>
+                </form>
+            </td>
+            <td class="text-end" style="width: 120px;">
+                <form th:action="@{|/admin/categorias/${c.id}/excluir|}" method="post" class="m-0"
+                      onsubmit="return confirm('Excluir esta categoria?')">
+                    <button type="submit" class="btn btn-outline-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- ===== Usuários (RF04) ===== -->
+    <h2 class="h4 mt-5">Usuários</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Nome</th><th>Email</th><th>Perfil</th><th class="text-end">Ação</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.nome}">Nome</td>
+                <td th:text="${u.email}">email</td>
+                <td>
+                    <span class="badge bg-secondary me-1" th:each="p : ${u.perfis}"
+                          th:text="${#strings.replace(p.nome, 'ROLE_', '')}">PERFIL</span>
+                </td>
+                <td class="text-end">
+                    <form th:unless="${u.temPerfil('ROLE_ADMIN')}" th:action="@{|/admin/usuarios/${u.id}/organizador|}"
+                          method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm"
+                                th:classappend="${u.temPerfil('ROLE_ORGANIZADOR')} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                th:text="${u.temPerfil('ROLE_ORGANIZADOR')} ? 'Retirar organizador' : 'Tornar organizador'">Ação</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

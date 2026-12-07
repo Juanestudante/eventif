@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Minhas inscrições')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container my-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <h1 class="h3 mb-3">Minhas inscrições</h1>
+    <p class="text-muted" th:if="${#lists.isEmpty(inscricoes)}">
+        Você ainda não se inscreveu em nenhuma atividade. <a th:href="@{/}">Ver eventos</a>
+    </p>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(inscricoes)}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Atividade</th>
+                <th>Início</th>
+                <th>Presença</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${inscricoes}">
+                <td>
+                    <a th:href="@{|/eventos/${i.atividade.evento.id}|}" th:text="${i.atividade.evento.titulo}">Evento</a>
+                    <br><span class="badge bg-secondary" th:text="${i.atividade.evento.status.descricao}">Status</span>
+                </td>
+                <td>
+                    <span th:text="${i.atividade.titulo}">Atividade</span><br>
+                    <small class="text-muted" th:text="${i.atividade.tipo.descricao}">Tipo</small>
+                </td>
+                <td th:text="${#temporals.format(i.atividade.inicio, 'dd/MM/yyyy HH:mm')}">data</td>
+                <td>
+                    <span th:if="${i.presente}" class="badge bg-success">Presente</span>
+                    <span th:if="${!i.presente and i.atividade.evento.status.name() == 'ENCERRADO'}"
+                          class="badge bg-danger">Ausente</span>
+                    <span th:if="${!i.presente and i.atividade.evento.status.name() != 'ENCERRADO'}"
+                          class="badge bg-warning text-dark">Aguardando</span>
+                </td>
+                <td class="text-end">
+                    <form th:if="${i.podeCancelar}" th:action="@{|/inscricoes/${i.id}/cancelar|}" method="post"
+                          class="d-inline" onsubmit="return confirm('Cancelar esta inscrição?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                    </form>
+                    <a th:if="${i.atividade.evento.status.name() == 'ENCERRADO' and i.presente}"
+                       th:href="@{|/certificados/${i.atividade.evento.id}|}"
+                       class="btn btn-sm btn-success">Certificado</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

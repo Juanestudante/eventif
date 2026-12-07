@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Detalhes do evento')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container my-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <a th:href="@{/}" class="small">&larr; Voltar para os eventos</a>
+    <h1 class="h3 mt-2" th:text="${evento.titulo}">Título</h1>
+    <p>
+        <span class="badge bg-primary" th:text="${evento.categoria.nome}">Categoria</span>
+        <span class="badge bg-secondary" th:text="${evento.status.descricao}">Status</span>
+    </p>
+    <p th:text="${evento.descricao}">Descrição</p>
+    <p class="text-muted">
+        <strong>Local:</strong> <span th:text="${evento.local}">Local</span><br>
+        <strong>Período:</strong>
+        <span th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">datas</span>
+    </p>
+
+    <h2 class="h4 mt-4">Atividades</h2>
+    <p class="text-muted" th:if="${#lists.isEmpty(evento.atividades)}">Este evento ainda não tem atividades.</p>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(evento.atividades)}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Atividade</th>
+                <th>Horário</th>
+                <th>Carga</th>
+                <th>Vagas restantes</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${evento.atividades}">
+                <td th:text="${a.tipo.descricao}">Tipo</td>
+                <td>
+                    <strong th:text="${a.titulo}">Título</strong><br>
+                    <small class="text-muted" th:text="${a.ministrante}">Ministrante</small>
+                </td>
+                <td th:text="|${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')} às ${#temporals.format(a.fim, 'HH:mm')}|">horário</td>
+                <td th:text="|${a.cargaHoraria} h|">3 h</td>
+                <td th:text="|${a.vagasRestantes} de ${a.vagas}|">10 de 20</td>
+                <td class="text-end">
+                    <th:block th:if="${evento.status.name() == 'PUBLICADO'}">
+                        <a sec:authorize="isAnonymous()" th:href="@{/login}"
+                           class="btn btn-sm btn-outline-primary">Entrar para se inscrever</a>
+                        <span sec:authorize="hasRole('PARTICIPANTE')">
+                            <span th:if="${inscritas.contains(a.id)}" class="badge bg-success">Inscrito</span>
+                            <span th:if="${!inscritas.contains(a.id) and a.vagasRestantes le 0}"
+                                  class="badge bg-danger">Vagas esgotadas</span>
+                            <form th:if="${!inscritas.contains(a.id) and a.vagasRestantes gt 0}"
+                                  th:action="@{|/inscricoes/atividade/${a.id}|}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-primary">Inscrever-se</button>
+                            </form>
+                        </span>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscritos e presença')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container my-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <a th:href="@{|/organizador/eventos/${atividade.evento.id}/atividades|}" class="small">&larr; Atividades do evento</a>
+    <h1 class="h3 mt-2" th:text="${atividade.titulo}">Atividade</h1>
+    <p class="text-muted"
+       th:text="|${atividade.evento.titulo} - ${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')} - ${inscricoes.size()} inscrito(s)|">info</p>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(inscricoes)}">Ninguém se inscreveu nesta atividade ainda.</p>
+
+    <form th:unless="${#lists.isEmpty(inscricoes)}" th:action="@{|/organizador/atividades/${atividade.id}/presenca|}"
+          method="post">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                <tr><th style="width: 90px;">Presente</th><th>Nome</th><th>Email</th><th>Inscrição em</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${inscricoes}">
+                    <td><input type="checkbox" class="form-check-input" name="presentes" th:value="${i.id}"
+                               th:checked="${i.presente}"></td>
+                    <td th:text="${i.usuario.nome}">Nome</td>
+                    <td th:text="${i.usuario.email}">email</td>
+                    <td th:text="${#temporals.format(i.dataHora, 'dd/MM/yyyy HH:mm')}">data</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar presença</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
