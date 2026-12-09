@@ -11,7 +11,7 @@ O EventIF divulga eventos acadêmicos, recebe inscrições em atividades, contro
 
 ## Vídeo
 
-**Link:** (colar aqui o link do YouTube não listado ou do Google Drive)
+**Link:** **Link:** https://youtu.be/YafS-EPaGjU
 
 ## Tecnologias
 
